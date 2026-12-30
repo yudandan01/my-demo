@@ -5,10 +5,16 @@ const at = (days, h = 9, m = 0) => {
   d.setHours(h, m, 0, 0);
   return Math.min(d.getTime(), Date.now() - 6e4);
 };
+const future = (days, h = 18, m = 0) => {
+  const d = new Date(Date.now() + days * DAY);
+  d.setHours(h, m, 0, 0);
+  return d.getTime();
+};
 let seq = 0;
 const uid = (p) => `${p}${++seq}`;
 const photo = (art) => ({ id: uid('m'), type: 'photo', art, status: 'done' });
 const video = (art) => ({ id: uid('m'), type: 'video', art, status: 'done' });
+const docFile = (name) => ({ id: uid('m'), type: 'file', name, status: 'done' });
 
 const RECORD_SEEDS = [
   ['第一次自己系好了鞋带，左边有点松，右边很漂亮。她说明天要教弟弟。', ['slide', 'leaf']],
@@ -76,8 +82,219 @@ function makeSchool(child, name, cls) {
   };
 }
 
+function makeTasks(child, name, cls) {
+  return [
+    {
+      id: uid('t'), child, title: '亲子秋叶拼贴画材料准备', teacher: '小林老师', cls, publishedAt: at(2, 16, 30),
+      dueAt: future(1, 20, 0), status: 'todo', art: 'leaf',
+      desc: `请和${name}一起在户外捡拾 5 至 8 片不同形状的落叶，压平晾干后拍照上传，周四带到班级一起做拼贴墙。`,
+      steps: ['和孩子一起观察落叶的颜色和形状', '用厚书压平一晚，避免碎裂', '拍照上传成品材料，方便老师提前分组'],
+      note: '注意避开马路边捡拾，捡完后记得洗手。',
+      attachments: [photo('leaf'), docFile('落叶拼贴示例参考.pdf')],
+      supplementNote: '',
+      submissions: [],
+    },
+    {
+      id: uid('t'), child, title: '家庭阅读 10 分钟打卡', teacher: '小周老师', cls, publishedAt: at(4, 17, 0),
+      dueAt: future(2, 21, 0), status: 'supplement', art: 'reading',
+      desc: '选一本孩子喜欢的绘本共读 10 分钟，记录孩子最喜欢的一页和他说的一句话。',
+      steps: ['由孩子自主挑选绘本', '共读结束后聊聊最喜欢的角色', '上传文字感受和一张共读照片'],
+      note: '不追求认字，重在轻松陪伴。',
+      attachments: [photo('reading'), video('reading')],
+      supplementNote: '收到文字啦！方便的话再补一张绘本封面或共读小照片，周五班级展示要用哦。',
+      submissions: [
+        { id: uid('s'), at: at(1, 20, 15), overdue: false, text: `${name}挑了《小熊和月亮》，说想给月亮盖被子。`, media: [] },
+      ],
+    },
+    {
+      id: uid('t'), child, title: '冬季安全穿衣小练习', teacher: '小林老师', cls, publishedAt: at(6, 15, 0),
+      dueAt: at(1, 18, 0), status: 'todo', art: 'slide',
+      desc: '在家练习自己穿脱拉链外套，记录孩子独立完成的过程或遇到的困难，方便老师在园针对性鼓励。',
+      steps: ['准备一件平时常穿的拉链外套', '先让孩子自己尝试，卡住时再轻声提示', '拍照或录一小段短视频提交'],
+      note: '已超过截止时间，仍可继续提交。',
+      attachments: [photo('slide')],
+      supplementNote: '',
+      submissions: [],
+    },
+    {
+      id: uid('t'), child, title: '“我的小豆子”观察日记', teacher: '小周老师', cls, publishedAt: at(7, 14, 20),
+      dueAt: future(4, 20, 0), status: 'viewed', art: 'garden',
+      desc: '给班级带回的小豆子浇水并观察发芽情况，上传一张近照。',
+      steps: ['每天早晚观察一次湿润度', '让孩子用自己的话形容豆芽的样子'],
+      note: '不要放太多水，盖住豆子底部即可。',
+      attachments: [photo('garden')],
+      supplementNote: '',
+      submissions: [
+        { id: uid('s'), at: at(2, 19, 10), overdue: false, text: '第三天冒出小白芽啦，孩子兴奋得一直拍手。', media: [photo('garden')] },
+      ],
+    },
+    {
+      id: uid('t'), child, title: '家庭美食小帮手', teacher: '小林老师', cls, publishedAt: at(12, 16, 0),
+      dueAt: at(5, 20, 0), status: 'done', art: 'lunch',
+      desc: '周末让孩子参与洗菜、摆碗筷或做水果沙拉，体验劳动的快乐。',
+      steps: ['选择安全、孩子力所能及的环节', '完成后给孩子一个大大的拥抱'],
+      note: '远离刀具和热锅。',
+      attachments: [photo('lunch')],
+      supplementNote: '',
+      submissions: [
+        { id: uid('s'), at: at(6, 18, 40), overdue: false, text: '帮忙洗了小番茄，还把筷子摆得整整齐齐。', media: [photo('lunch')] },
+      ],
+    },
+  ];
+}
+
+const GAMES = [
+  {
+    id: 'g1', title: '颜色侦探大搜索', cat: '观察探索', age: '3-5 岁', ageKey: '3-5', duration: '10 分钟', people: '2-3 人',
+    level: '轻松', teacherPick: true, art: 'paint', goal: '观察力与色彩认知',
+    materials: ['家里常见的彩色物品（无需额外购买）'],
+    steps: ['家长说出一种颜色，例如“暖暖的黄色”。', '和孩子一起在客厅找出 3 件这种颜色的物品。', '轮流当“出题官”，让孩子来考考家长。'],
+    guide: '孩子找错颜色时，先肯定他找到了特别的东西，再一起对比看看像什么颜色。',
+    variants: ['进阶玩法：加上形状限制，比如“红色的圆形”。', '户外版：散步时在小区里寻找不同颜色的树叶。'],
+    safety: '避开高处和易碎物品，只在安全区域内寻找。',
+    template: '【亲子小游戏：颜色侦探大搜索】\n孩子参与情况：很积极地当了小侦探\n互动过程：我们一起在客厅找出了黄色和绿色的东西\n孩子表达/表现：\n家长观察与感受：',
+  },
+  {
+    id: 'g2', title: '小动物走一走', cat: '动作模仿', age: '2-4 岁', ageKey: '2-4', duration: '15 分钟', people: '2 人',
+    level: '轻松', teacherPick: true, art: 'slide', goal: '大运动与身体协调',
+    materials: ['空旷的客厅地面或爬行垫'],
+    steps: ['家长说一种小动物，比如“小青蛙”“大象”“企鹅”。', '一起模仿它的走路姿势，从沙发走到门口。', '可以放一段轻快的音乐，音乐停就定住不动。'],
+    guide: '家长动作夸张一点，孩子会笑得很开心，也更愿意跟着动起来。',
+    variants: ['加上动物叫声，变成“动物游行队”。'],
+    safety: '提前移开地上的硬质玩具，避免奔跑滑倒。',
+    template: '【亲子小游戏：小动物走一走】\n孩子参与情况：\n互动过程：一起模仿了小青蛙和大象走路\n孩子表达/表现：\n家长观察与感受：',
+  },
+  {
+    id: 'g3', title: '故事接龙小剧场', cat: '语言表达', age: '4-6 岁', ageKey: '4-6', duration: '15 分钟', people: '2-4 人',
+    level: '适中', teacherPick: false, art: 'reading', goal: '语言组织与想象力',
+    materials: ['2-3 个手边的小玩具或毛绒玩偶'],
+    steps: ['各自挑一个玩具当主角。', '家长先说第一句：“有一天，小熊在门口捡到一把发光的钥匙……”', '轮流每人接一句话，把故事编完。'],
+    guide: '不管孩子接出多天马行空的剧情，都顺着说“哇，然后呢？”，保护表达欲。',
+    variants: ['睡前关灯版：只用声音讲故事，帮助安静入睡。'],
+    safety: '选择无尖角、不易脱落小零件的玩具。',
+    template: '【亲子小游戏：故事接龙小剧场】\n孩子参与情况：\n互动过程：用小熊玩偶编了一个新故事\n孩子表达/表现：\n家长观察与感受：',
+  },
+  {
+    id: 'g4', title: '厨房里的数一数', cat: '数学认知', age: '3-6 岁', ageKey: '3-5', duration: '10 分钟', people: '2 人',
+    level: '轻松', teacherPick: false, art: 'lunch', goal: '数感与分类思维',
+    materials: ['水果、勺子或干净的豆子若干'],
+    steps: ['把水果按大小排排队，数一数一共有几个。', '玩“分一分”：给爸爸妈妈和自己每人分同样多的葡萄。', '比一比哪一盘更多，多几个。'],
+    guide: '用实物触摸点数比背数字更有效，答错也没关系，一起重新数一遍就好。',
+    variants: ['超市采购版：请孩子帮忙拿 3 个苹果放进袋子。'],
+    safety: '使用小颗食物时家长全程看护，避免边玩边跑。',
+    template: '【亲子小游戏：厨房里的数一数】\n孩子参与情况：\n互动过程：一起给水果排队、分盘子\n孩子表达/表现：\n家长观察与感受：',
+  },
+  {
+    id: 'g5', title: '节奏拍拍乐', cat: '艺术创造', age: '2-5 岁', ageKey: '2-4', duration: '10 分钟', people: '2-3 人',
+    level: '轻松', teacherPick: true, art: 'music', goal: '节奏感与专注聆听',
+    materials: ['两把木勺、纸杯或直接拍手'],
+    steps: ['家长先拍一段简单节奏（如：拍、拍、拍拍拍）。', '孩子像小回声一样跟着拍出来。', '交换角色，让孩子编节奏，家长来学。'],
+    guide: '从 3 拍开始慢慢增加，孩子当“小老师”时会特别有成就感。',
+    variants: ['快慢变化：像小乌龟一样慢拍，像小兔子一样快拍。'],
+    safety: '使用圆润无毛刺的木勺或纸杯。',
+    template: '【亲子小游戏：节奏拍拍乐】\n孩子参与情况：\n互动过程：轮流当小老师拍节奏\n孩子表达/表现：\n家长观察与感受：',
+  },
+  {
+    id: 'g6', title: '为什么小问答', cat: '亲子问答', age: '4-6 岁', ageKey: '4-6', duration: '10 分钟', people: '2 人',
+    level: '适中', teacherPick: false, art: 'night', goal: '好奇心与逻辑表达',
+    materials: ['无需材料，散步或睡前都能玩'],
+    steps: ['互相提 3 个“如果……”的问题，比如“如果云朵可以吃，会是什么味道？”。', '认真听完对方的回答，再追问一个小问题。'],
+    guide: '没有标准答案，重点是陪伴孩子把脑海里的画面说出来。',
+    variants: ['画下来：选一个最喜欢的回答，第二天画成小画。'],
+    safety: '轻松聊天场景，注意睡前不过度兴奋。',
+    template: '【亲子小游戏：为什么小问答】\n孩子参与情况：\n互动过程：聊了几个有趣的小问题\n孩子表达/表现：\n家长观察与感受：',
+  },
+];
+
+const COURSES = [
+  {
+    id: 'cr1', type: 'free', dir: '语言表达', title: '绘本共读的 5 个轻松方法', age: '3-6 岁', price: 0,
+    lessons: 4, duration: '共 32 分钟', provider: '向阳教研室', teacher: '林晓晴老师', art: 'reading',
+    desc: '不用背词、不用考问，用孩子喜欢的方式把每天 10 分钟变成最放松的亲子时光。',
+    goals: ['掌握不同年龄段的选书小技巧', '学会用开放式提问引发孩子表达', '把绘本故事延伸到日常对话'],
+    chapters: [
+      { id: 'ch1', title: '第 1 节：孩子总只看同一本书怎么办', dur: '08:15' },
+      { id: 'ch2', title: '第 2 节：指读、提问还是安静听', dur: '07:40' },
+      { id: 'ch3', title: '第 3 节：用声音和表情演出来', dur: '08:50' },
+      { id: 'ch4', title: '第 4 节：读完后的三句暖心收尾', dur: '07:20' },
+    ],
+    quiz: [
+      { q: '共读绘本时，哪种互动方式更适合保护孩子的表达欲？', opts: ['每页都考孩子认几个字', '顺着孩子的关注点聊“你觉得小熊在想什么”', '严格要求孩子必须从头读到尾'], ans: 1 },
+      { q: '孩子反复要求讲同一本绘本，通常说明什么？', opts: ['孩子在熟悉的故事里获得安全感与掌控感', '孩子记性不好', '这本书太难了'], ans: 0 },
+    ],
+  },
+  {
+    id: 'cr2', type: 'trial', dir: '艺术启蒙', title: '小小色彩创意涂鸦体验课', age: '3-5 岁', price: 0,
+    lessons: 1, duration: '45 分钟线下/线上体验', provider: '彩虹树儿童美育馆', teacher: '苏安老师', art: 'paint',
+    externalUrl: 'https://example.org/rainbow-art-booking',
+    desc: '通过手指画、海绵拓印与自然色彩游戏，引导孩子大胆表达对颜色的感受。',
+    goals: ['认识三原色混合变化', '在无评判氛围中自由创作', '完成一幅可带回家的绘本风小画'],
+    chapters: [{ id: 'ch1', title: '体验课：暖暖的太阳与会跳舞的颜料', dur: '45:00' }],
+    quiz: [],
+  },
+  {
+    id: 'cr3', type: 'paid', dir: '数学思维', title: '生活中的趣味数感启蒙课', age: '3-6 岁', price: 99,
+    lessons: 6, duration: '共 60 分钟', provider: '小种子早教工坊', teacher: '陈明宇老师', art: 'blocks',
+    desc: '把数数、分类、空间方位融进积木、水果和绘本里，让孩子在玩中自然建立数感。',
+    goals: ['理解数量守恒与对应关系', '用积木和生活物品感知空间与图形', '每周 2 次、每次 10 分钟的家庭陪玩方案'],
+    notice: '购买后课程权益仅归属所选孩子，支持小程序内录播学习与断点续播。',
+    chapters: [
+      { id: 'ch1', title: '第 1 节：唱数不等于懂数，从一一对应开始', dur: '09:30' },
+      { id: 'ch2', title: '第 2 节：分类与配对，帮袜子找朋友', dur: '10:15' },
+      { id: 'ch3', title: '第 3 节：比高矮与长短，生活里的测量', dur: '10:00' },
+      { id: 'ch4', title: '第 4 节：积木里的对称与空间感', dur: '11:20' },
+      { id: 'ch5', title: '第 5 节：规律小火车，发现身边的秩序', dur: '09:40' },
+      { id: 'ch6', title: '第 6 节：家庭数感游戏一周安排', dur: '09:15' },
+    ],
+    quiz: [
+      { q: '帮孩子建立“一一对应”概念，最适合的日常活动是？', opts: ['背诵 1 到 100', '给家里每个人摆一双筷子和一个碗', '抄写数字 1 到 10'], ans: 1 },
+      { q: '在积木游戏中，哪种引导更有助于空间思维？', opts: ['直接帮孩子搭好', '聊聊“大积木放下面为什么更稳”', '只允许按图纸搭'], ans: 1 },
+    ],
+  },
+  {
+    id: 'cr4', type: 'paid', dir: '科学探索', title: '阳台上的小小自然实验室', age: '4-6 岁', price: 129,
+    lessons: 5, duration: '共 50 分钟', provider: '向阳自然学堂', teacher: '周禾老师', art: 'garden',
+    desc: '5 个用厨房和阳台常见材料就能完成的亲子小实验，陪孩子观察植物、水与光。',
+    goals: ['激发好奇心与观察记录习惯', '学会“猜一猜—试一试—看一看”的探索步骤'],
+    notice: '购买后课程权益仅归属所选孩子，支持小程序内录播学习与课后练习。',
+    chapters: [
+      { id: 'ch1', title: '第 1 节：小豆子喝水变身记', dur: '09:40' },
+      { id: 'ch2', title: '第 2 节：会爬楼梯的彩色水', dur: '10:10' },
+      { id: 'ch3', title: '第 3 节：影子的长短秘密', dur: '09:50' },
+      { id: 'ch4', title: '第 4 节：沉下去还是浮起来', dur: '10:20' },
+      { id: 'ch5', title: '第 5 节：做一本自己的自然观察本', dur: '10:00' },
+    ],
+    quiz: [
+      { q: '陪孩子做家庭小实验时，最重要的是哪一步？', opts: ['先让孩子猜一猜会发生什么', '立刻告诉孩子科学原理', '实验必须一次成功'], ans: 0 },
+    ],
+  },
+  {
+    id: 'cr5', type: 'free', dir: '运动体能', title: '客厅 10 分钟亲子体能操', age: '2-5 岁', price: 0,
+    lessons: 3, duration: '共 24 分钟', provider: '向阳教研室', teacher: '阿乐老师', art: 'slide',
+    desc: '雨天不出门也能释放精力，专为小空间设计的低冲击、趣味动作跟练。',
+    goals: ['锻炼平衡感与核心力量', '在轻松互动中释放多余精力'],
+    chapters: [
+      { id: 'ch1', title: '第 1 节：热身小动物伸懒腰', dur: '07:30' },
+      { id: 'ch2', title: '第 2 节：枕头小桥平衡走', dur: '08:20' },
+      { id: 'ch3', title: '第 3 节：睡前放松呼吸操', dur: '08:10' },
+    ],
+    quiz: [],
+  },
+  {
+    id: 'cr6', type: 'trial', dir: '语言表达', title: '故事小主播表达体验课', age: '4-6 岁', price: 0,
+    lessons: 1, duration: '40 分钟小班体验', provider: '朵朵声绘故事馆', teacher: '麦芽老师', art: 'music',
+    externalUrl: '',
+    desc: '通过声音模仿与绘本角色扮演，帮助害羞的孩子在轻松氛围中开口讲故事。',
+    goals: ['敢于在 3-5 人小圈子里发声', '练习用完整句子描述画面'],
+    chapters: [{ id: 'ch1', title: '体验课：我是故事小主播', dur: '40:00' }],
+    quiz: [],
+  },
+];
+
 function makeMessages(child, name, school) {
   const linked = [
+    ['school', '家园协作：截止前 1 天提醒', `“亲子秋叶拼贴画材料准备”明天截止，记得和${name}一起完成哦。`, ['tasks'], 0, 9, 0],
+    ['school', '家园协作：老师建议补充内容', '“家庭阅读 10 分钟打卡”需要补充一张绘本或共读照片。', ['tasks'], 0, 8, 30],
     ['school', school.notices[0].title, '入园时间有小调整，点开看看新的安排。', ['article', 'notices', school.notices[0].id], 0, 8, 21],
     ['growth', '新的成长观察报告', `老师为${name}写了一份新的观察报告。`, ['report', school.reports[0].id], 2, 17, 11],
     ['school', school.notices[1].title, '下周五上午，欢迎来班级看看。', ['article', 'notices', school.notices[1].id], 2, 16, 6],
@@ -88,7 +305,7 @@ function makeMessages(child, name, school) {
     ['school', 'growth', 'system'][i % 3], ['每周食谱已更新', '活动墙有新内容', '服务维护完成'][i % 3],
     ['新一周的食谱已经发布，可以在每日食谱里查看。', '班级发布了新的活动记录。', '系统维护已完成，所有内容可正常查看。'][i % 3],
     [['meals'], ['articles', 'activities'], null][i % 3], 6 + i * 2, 10, i * 5]);
-  return [...linked, ...older].map(([cat, title, body, link, d, h, m], i) => ({ id: uid('g'), child, cat, title, body, link, at: at(d, h, m), read: i > 2 }));
+  return [...linked, ...older].map(([cat, title, body, link, d, h, m], i) => ({ id: uid('g'), child, cat, title, body, link, at: at(d, h, m), read: i > 3 }));
 }
 
 const MEALS = [
@@ -113,6 +330,7 @@ function makeState() {
       history: [['向阳幼儿园', '2026 秋季', '小一班']] },
   ];
   const school = Object.fromEntries(children.map((c) => [c.id, makeSchool(c.id, c.nick, c.cls)]));
+  const tasks = Object.fromEntries(children.map((c) => [c.id, makeTasks(c.id, c.nick, c.cls)]));
   const records = [...makeRecords('c1', 24), ...makeRecords('c2', 7)];
   records.push(
     { id: uid('r'), child: 'c1', text: '今天的晚霞很好看，小满说像', media: [photo('leaf')], happenedAt: at(1, 18, 0), savedAt: at(1, 18, 30), fav: false, status: 'draft', deletedAt: null },
@@ -120,7 +338,18 @@ function makeState() {
     { id: uid('r'), child: 'c1', text: '下雨天在窗边数雨滴，数到了二十七。', media: [], happenedAt: at(60, 17, 0), savedAt: at(59, 20, 0), fav: false, status: 'published', deletedAt: at(27, 9, 0) },
   );
   return {
-    role: 'owner', childId: 'c1', children, school, records,
+    role: 'owner', childId: 'c1', children, school, tasks, records,
+    games: GAMES, courses: COURSES,
+    enrollments: {
+      c1: {
+        cr1: { unlockedAt: at(5, 10, 0), done: ['ch1', 'ch2'], lastCh: 'ch3', playing: false, quizAns: {}, quizDone: false },
+      },
+      c2: {},
+    },
+    bookings: [],
+    aiPlans: { c1: null, c2: null },
+    aiDraft: { age: '3-5 岁', interests: ['语言表达', '艺术启蒙'], goal: '培养日常表达与观察兴趣', freq: '每周 2-3 次' },
+    aiLoading: false,
     messages: children.flatMap((c) => makeMessages(c.id, c.nick, school[c.id])),
     members: [
       { id: 'u1', name: '陈悦', rel: '妈妈', look: 'mom', owner: true, kids: ['c1', 'c2'] },
@@ -130,8 +359,10 @@ function makeState() {
     applies: [{ id: uid('y'), name: '林建国', rel: '爷爷', look: 'elder', kids: ['c1'], at: at(0, 7, 40) }],
     invites: [{ id: uid('i'), kids: ['c1', 'c2'], createdAt: at(12, 10, 0) }],
     subscribed: false,
-    tab: 'home', stack: [], sheet: null, dialog: null, viewer: null, edit: null, form: {},
-    limits: { records: 10, messages: 10 }, recordView: 'all', mealDay: null, archive: { school: '全部', term: '全部', cls: '全部' }, favView: 'records',
+    tab: 'home', stack: [], sheet: null, dialog: null, viewer: null, edit: null, taskDraft: null, form: {},
+    limits: { records: 10, messages: 10 }, recordView: 'all', msgCat: 'all',
+    taskFilter: 'all', gameCat: '全部', gameAge: '全部', courseType: 'all', courseDir: '全部',
+    mealDay: null, archive: { school: '全部', term: '全部', cls: '全部' }, favView: 'records',
     sim: 'normal', uploadFail: false, hiddenPhoto: 'B', loadingMore: false,
   };
 }

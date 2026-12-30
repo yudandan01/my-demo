@@ -108,5 +108,11 @@ const ICONS = {
   bowl: '<path d="M4 12H20Q19 19 12 19T4 12Z"/><path d="M9 8Q8 6.500 9 5M13 8Q12 6.500 13 5"/>',
   flag: '<path d="M6 21V4M6 5Q10 3 13 5T19 5V13Q16 15 13 13T6 13"/>', image: '<rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9" cy="10" r="1.500"/><path d="M5 17L10 13L13 15.500L16 12.500L19.500 16"/>',
   star: '<path d="M12 4L14.400 9L20 9.700L15.900 13.500L17 19L12 16.300L7 19L8.100 13.500L4 9.700L9.600 9Z"/>',
+  cap: '<path d="M3 10L12 5L21 10L12 15Z"/><path d="M7 12.500V17Q12 20 17 17V12.500"/><path d="M21 10V15.500"/>',
+  clip: '<rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 4V2.500H15V4M9 10H15M9 14H13"/>',
+  puzzle: '<path d="M5 7Q5 5 7 5H10Q10 3 12 3T14 5H17Q19 5 19 7V10Q21 10 21 12T19 14V17Q19 19 17 19H7Q5 19 5 17Z"/>',
+  spark: '<path d="M12 3L14 9L20 11L14 13L12 19L10 13L4 11L10 9Z"/><path d="M18.500 4L19.200 6L21 6.700L19.200 7.400L18.500 9.400L17.800 7.400L16 6.700L17.800 6Z"/>',
+  file: '<path d="M6 4H14L18 8V20H6Z"/><path d="M14 4V8H18"/>',
+  ext: '<path d="M14 5H19V10M19 5L11 13"/><path d="M17 14V18Q17 19 16 19H6Q5 19 5 18V8Q5 7 6 7H10"/>',
 };
 const icon = (n, size = 22, fill = false) => `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
